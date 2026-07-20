@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { ShoppingCart, Menu, X } from "lucide-react";
 
-export default function Header({ cartCount }) {
+export default function Header({ cartCount, token, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    onLogout();
+    navigate("/");
+  }
 
   const linkClass = ({ isActive }) =>
     `font-semibold text-base pb-0.5 border-b-2 transition-colors ${
@@ -28,11 +34,22 @@ export default function Header({ cartCount }) {
           <NavLink to="/" end className={linkClass}>Home</NavLink>
           <NavLink to="/products" className={linkClass}>Products</NavLink>
           <NavLink to="/contact" className={linkClass}>Contact</NavLink>
+          {token ? (
+            <button onClick={handleLogout}
+              className="text-white hover:text-[#e8b84b] font-semibold text-base transition-colors">
+              Logout
+            </button>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass}>Login</NavLink>
+              <NavLink to="/register" className={linkClass}>Register</NavLink>
+            </>
+          )}
         </nav>
 
         {/* Cart + hamburger */}
         <div className="flex items-center gap-4">
-          <Link to="/products" className="relative text-white hover:text-[#e8b84b] transition-colors flex items-center gap-1.5">
+          <Link to="/cart" className="relative text-white hover:text-[#e8b84b] transition-colors flex items-center gap-1.5">
             <ShoppingCart size={20} />
             <span
               className="bg-[#e8b84b] text-[#1f3864] rounded-full w-[22px] h-[22px] flex items-center justify-center text-[13px] font-bold"
@@ -56,6 +73,19 @@ export default function Header({ cartCount }) {
           <NavLink to="/" end className={linkClass} onClick={() => setMenuOpen(false)}>Home</NavLink>
           <NavLink to="/products" className={linkClass} onClick={() => setMenuOpen(false)}>Products</NavLink>
           <NavLink to="/contact" className={linkClass} onClick={() => setMenuOpen(false)}>Contact</NavLink>
+          {token ? (
+            <button
+              onClick={() => { handleLogout(); setMenuOpen(false); }}
+              className="text-left text-white hover:text-[#e8b84b] font-semibold text-base transition-colors"
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>Login</NavLink>
+              <NavLink to="/register" className={linkClass} onClick={() => setMenuOpen(false)}>Register</NavLink>
+            </>
+          )}
         </nav>
       )}
     </header>
